@@ -1,0 +1,7 @@
+.venv/
+.env
+data/*
+!data/news.db
+output/
+__pycache__/
+.DS_Store

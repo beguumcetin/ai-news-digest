@@ -1,0 +1,59 @@
+name: Günlük AI Bülteni
+
+on:
+  schedule:
+    # GitHub saatleri UTC'dir: 04:30 UTC = 07:30 Türkiye.
+    # GitHub zamanlanmış işleri 5-20 dk gecikmeli başlatabildiği için erken tetikleniyor; mail ~08:00'de gelir.
+    - cron: "30 4 * * *"
+  workflow_dispatch: {}   # Actions sekmesinden elle çalıştırmak için
+
+permissions:
+  contents: write         # Gönderilmiş haberler veritabanını (data/news.db) geri kaydetmek için
+
+concurrency:
+  group: daily-digest
+  cancel-in-progress: false
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Bağımlılıkları kur
+        run: pip install -r requirements.txt
+
+      - name: Bülteni üret ve gönder
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+          TZ: Europe/Istanbul
+        run: python main.py
+
+      - name: Gönderilmiş haberleri kaydet
+        if: success()
+        run: |
+          git config user.name "digest-bot"
+          git config user.email "digest-bot@users.noreply.github.com"
+          git add data/news.db
+          git diff --cached --quiet || git commit -m "Bülten $(TZ=Europe/Istanbul date +%F) [skip ci]"
+          git push
+
+      - name: Bülteni arşivle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: digest-${{ github.run_id }}
+          path: |
+            output/*.html
+            data/run.log
+          retention-days: 14
+          if-no-files-found: ignore

@@ -1,0 +1,65 @@
+# Haber kaynakları ve bülten ayarları.
+# Yeni bir RSS kaynağı eklemek için `rss_feeds` listesine bir satır eklemen yeterli.
+# keyword_filter: true → sadece AI/veri bilimiyle ilgili başlıklar alınır (genel teknoloji siteleri için).
+
+settings:
+  lookback_hours: 26          # Son kaç saatin haberleri toplansın (günlük çalışmada 24 + tampon)
+  max_candidates: 180         # LLM'e gönderilecek en fazla haber sayısı
+  max_digest_items: 12        # Bültende en fazla kaç haber olsun (12 haber ≈ 5-7 dk okuma)
+  min_importance: 6           # Bu puanın (1-10) altındaki haberler bültene girmez
+  highlight_importance: 8     # Bu puan ve üstü "Günün Öne Çıkanları" bölümüne girer
+  gemini_model: gemini-flash-latest
+
+# LLM'in önem puanı verirken kullanacağı ilgi profili
+interests: >
+  Veri bilimi ve analitiği okuyan bir üniversite öğrencisi. En çok önemsediği:
+  büyük şirketlerden (OpenAI, Anthropic, Google, Meta, Mistral, DeepSeek, Qwen vb.) yeni model
+  duyuruları; yapay zeka şirketlerindeki önemli gelişmeler (yatırım, satın alma, ürün lansmanı,
+  yönetim değişikliği); Python veri bilimi ekosistemindeki önemli sürümler (pandas, scikit-learn,
+  PyTorch, Polars vb.); pratik etkisi büyük araştırmalar; yapay zeka düzenlemeleri.
+  Daha az önemli: küçük blog yazıları, tekrar eden fikir yazıları, reklam içerikli yazılar,
+  yapay zekayla ilgisi olmayan genel teknoloji haberleri.
+
+rss_feeds:
+  # Şirket blogları
+  - { name: OpenAI, url: "https://openai.com/news/rss.xml" }
+  - { name: Google DeepMind, url: "https://deepmind.google/blog/rss.xml" }
+  - { name: Google AI, url: "https://blog.google/technology/ai/rss/" }
+  - { name: Hugging Face Blog, url: "https://huggingface.co/blog/feed.xml" }
+  # Teknoloji haberleri
+  - { name: TechCrunch AI, url: "https://techcrunch.com/category/artificial-intelligence/feed/" }
+  - { name: The Verge AI, url: "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml" }
+  - { name: VentureBeat AI, url: "https://venturebeat.com/category/ai/feed/" }
+  - { name: MIT Technology Review, url: "https://www.technologyreview.com/topic/artificial-intelligence/feed" }
+  # Veri bilimi
+  - { name: Towards Data Science, url: "https://towardsdatascience.com/feed" }
+  - { name: KDnuggets, url: "https://www.kdnuggets.com/feed" }
+  - { name: Simon Willison, url: "https://simonwillison.net/atom/everything/" }
+  # Topluluk
+  - { name: r/MachineLearning, url: "https://www.reddit.com/r/MachineLearning/top/.rss?t=day" }
+  # Türkçe
+  - { name: Webrazzi, url: "https://webrazzi.com/feed/", keyword_filter: true }
+
+hacker_news:
+  enabled: true
+  min_points: 100
+
+huggingface:
+  daily_papers: true
+  daily_papers_min_upvotes: 40
+  trending_models: true
+  trending_models_limit: 25
+  trending_models_max_age_days: 10   # Sadece yeni yayınlanmış modeller
+
+# GitHub sürüm takibi (owner/repo)
+github_releases:
+  - pandas-dev/pandas
+  - scikit-learn/scikit-learn
+  - pytorch/pytorch
+  - pola-rs/polars
+  - numpy/numpy
+  - huggingface/transformers
+  - ollama/ollama
+  - langchain-ai/langchain
+  - matplotlib/matplotlib
+  - streamlit/streamlit
