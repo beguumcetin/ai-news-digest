@@ -54,6 +54,9 @@ def _get(client: httpx.Client, url: str, **kwargs) -> httpx.Response:
 
 
 def fetch_rss(client: httpx.Client, feed: dict, since: datetime, snippet_limit: int = 400) -> list[Article]:
+    # Feeds that only carry the day (00:00) need a wider window; already-seen items are filtered later anyway
+    if feed.get("lookback_hours"):
+        since = min(since, datetime.now(timezone.utc) - timedelta(hours=feed["lookback_hours"]))
     response = _get(client, feed["url"])
     parsed = feedparser.parse(response.content)
     articles = []

@@ -41,6 +41,22 @@ rss_feeds:
   - { name: Google DeepMind, url: "https://deepmind.google/blog/rss.xml" }
   - { name: Google AI, url: "https://blog.google/technology/ai/rss/" }
   - { name: Hugging Face Blog, url: "https://huggingface.co/blog/feed.xml" }
+  - { name: NVIDIA Blog, url: "https://blogs.nvidia.com/feed/", keyword_filter: ai }
+  - { name: Microsoft Research, url: "https://www.microsoft.com/en-us/research/feed/" }
+  # Model şirketlerinin duyuruları (X'te paylaştıkları lansmanların asıl kaynağı).
+  # X/Twitter ücretsiz okunamıyor (API ücretli, Nitter kapandı), bu yüzden şirketlerin kendi
+  # duyuru sayfaları kullanılıyor. RSS'i olmayan siteler için github.com/Olshansk/rss-feeds
+  # topluluk feed'leri: tarihleri gün bazında (00:00) olduğundan lookback_hours: 72.
+  - { name: Anthropic, url: "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_news.xml", lookback_hours: 72 }
+  - { name: Anthropic Research, url: "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_research.xml", lookback_hours: 72 }
+  - { name: Anthropic Engineering, url: "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_engineering.xml", lookback_hours: 72 }
+  - { name: Claude Blog, url: "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_claude.xml", lookback_hours: 72 }
+  - { name: OpenAI Developers, url: "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_openai_developer.xml", lookback_hours: 72 }
+  - { name: Meta AI, url: "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_meta_ai.xml", lookback_hours: 72 }
+  - { name: xAI, url: "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_xainews.xml", lookback_hours: 72 }
+  - { name: Mistral AI, url: "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_mistral.xml", lookback_hours: 72 }
+  - { name: Cohere, url: "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_cohere.xml", lookback_hours: 72 }
+  - { name: Perplexity, url: "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_perplexity_hub.xml", lookback_hours: 72 }
   # Teknoloji haberleri
   - { name: TechCrunch AI, url: "https://techcrunch.com/category/artificial-intelligence/feed/" }
   - { name: The Verge AI, url: "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml" }

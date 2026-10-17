@@ -8,7 +8,9 @@ Kaynaklar (RSS + API) → Tekrar ayıklama → Gemini: puanla + aynı olayları 
 ```
 
 ## Kaynaklar
-- **Şirketler:** OpenAI, Google DeepMind, Google AI, Hugging Face blogları
+- **Şirketler:** OpenAI (+ Developers), Anthropic (News, Research, Engineering, Claude blog), Google DeepMind,
+  Google AI, Meta AI, xAI, Mistral, Cohere, Perplexity, NVIDIA, Microsoft Research, Hugging Face
+  (X/Twitter ücretsiz okunamadığı için şirketlerin X'te duyurduğu lansmanlar kendi duyuru sayfalarından alınıyor)
 - **Haber:** TechCrunch AI, The Verge AI, VentureBeat AI, MIT Technology Review, Webrazzi
 - **Veri bilimi:** Towards Data Science, KDnuggets, Simon Willison
 - **Topluluk:** Hacker News (100+ puan, AI ile ilgili), r/MachineLearning
