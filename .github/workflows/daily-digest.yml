@@ -7,6 +7,10 @@ on:
     - cron: "30 4 * * *"
   workflow_dispatch:      # Actions sekmesinden elle çalıştırmak için
     inputs:
+      preview:
+        description: "Deneme bülteni ([Deneme] konulu, yarınki bülteni etkilemez)"
+        type: boolean
+        default: false
       check_email:
         description: "Sadece Gmail girişini test et"
         type: boolean
@@ -41,10 +45,10 @@ jobs:
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           MAIL_TO: ${{ secrets.MAIL_TO }}
           TZ: Europe/Istanbul
-        run: python main.py ${{ inputs.check_email && '--check-email' || '' }}
+        run: python main.py ${{ inputs.check_email && '--check-email' || '' }} ${{ inputs.preview && '--preview' || '' }}
 
       - name: Gönderilmiş haberleri kaydet
-        if: success() && !inputs.check_email
+        if: success() && !inputs.check_email && !inputs.preview
         run: |
           git config user.name "digest-bot"
           git config user.email "digest-bot@users.noreply.github.com"

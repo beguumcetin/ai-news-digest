@@ -59,7 +59,9 @@ def run(args) -> int:
     log.info("Haberler toplanıyor (%s sonrası)...", since.astimezone().strftime("%d.%m %H:%M"))
     collected, failed_sources = fetch_all(config, since)
 
-    candidates = storage.filter_unseen(deduplicate(collected))
+    candidates = deduplicate(collected)
+    if not args.preview:
+        candidates = storage.filter_unseen(candidates)
     candidates = candidates[: settings["max_candidates"]]
     log.info("Toplam %d haber → tekrarsız ve daha önce gönderilmemiş: %d", len(collected), len(candidates))
 
@@ -93,9 +95,13 @@ def run(args) -> int:
         from app.mailer import send_email
         top = selected[0].title_tr if selected else "yeni haber yok"
         subject = f"🤖 AI Bülteni · {format_date_tr(today)} · {top}"
+        if args.preview:
+            subject = f"[Deneme] {subject}"
         send_email(subject, html_body, build_text_body(selected))
         log.info("E-posta gönderildi.")
 
+    if args.preview:  # A trial run must not hide these articles from the next real digest
+        return 0
     # Only remember articles once the digest is delivered, so a failed run doesn't lose news
     storage.mark_seen(candidates)
     storage.save_digest(today.isoformat(), selected)
@@ -106,6 +112,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="AI & veri bilimi günlük haber bülteni")
     parser.add_argument("--no-email", action="store_true", help="E-posta gönderme, sadece HTML kaydet")
     parser.add_argument("--no-llm", action="store_true", help="Sadece kaynakları test et")
+    parser.add_argument("--preview", action="store_true",
+                        help="Deneme: daha önce gönderilenleri de dahil et, hiçbir şeyi 'gönderildi' diye kaydetme")
     parser.add_argument("--check-email", action="store_true", help="Sadece Gmail girişini test et")
     parser.add_argument("--lookback-hours", type=int, help="Kaç saat geriye bakılsın")
     args = parser.parse_args()
