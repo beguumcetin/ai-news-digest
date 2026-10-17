@@ -45,7 +45,7 @@ def _get(client: httpx.Client, url: str, **kwargs) -> httpx.Response:
     return response
 
 
-def fetch_rss(client: httpx.Client, feed: dict, since: datetime) -> list[Article]:
+def fetch_rss(client: httpx.Client, feed: dict, since: datetime, snippet_limit: int = 400) -> list[Article]:
     response = _get(client, feed["url"])
     parsed = feedparser.parse(response.content)
     articles = []
@@ -54,7 +54,7 @@ def fetch_rss(client: httpx.Client, feed: dict, since: datetime) -> list[Article
         if published is None or published < since:
             continue
         title = _clean_text(entry.get("title", ""), 300)
-        snippet = _clean_text(entry.get("summary", ""))
+        snippet = _clean_text(entry.get("summary", ""), snippet_limit)
         if feed.get("keyword_filter") and not AI_KEYWORDS.search(f"{title} {snippet}"):
             continue
         articles.append(Article(feed["name"], title, entry.get("link", ""), published, snippet))
@@ -129,10 +129,50 @@ PRE_RELEASE = re.compile(r"(rc|dev|alpha|beta|nightly)\d*", re.IGNORECASE)
 
 def fetch_github_release(client: httpx.Client, repo: str, since: datetime) -> list[Article]:
     feed = {"name": f"GitHub · {repo}", "url": f"https://github.com/{repo}/releases.atom"}
-    articles = [a for a in fetch_rss(client, feed, since) if RELEASE_TAG.search(a.url) and not PRE_RELEASE.search(a.url.rsplit("/", 1)[-1])]
+    # Release notes are the whole story here, so keep more of them than for news feeds
+    articles = [a for a in fetch_rss(client, feed, since, snippet_limit=1500) if RELEASE_TAG.search(a.url) and not PRE_RELEASE.search(a.url.rsplit("/", 1)[-1])]
     for article in articles:
         article.title = f"{repo} {article.title} sürümü yayınlandı"
     return articles
+
+
+META_DESCRIPTION = re.compile(
+    r'<meta[^>]+(?:property|name)=["\'](?:og:description|description)["\'][^>]*content=["\']([^"\']+)', re.IGNORECASE)
+PARAGRAPH = re.compile(r"<p[^>]*>(.*?)</p>", re.IGNORECASE | re.DOTALL)
+# Site-wide descriptions that say nothing about the specific page
+BOILERPLATE = ("We’re on a journey to advance and democratize", "We're on a journey to advance and democratize")
+NOISE = re.compile(r"<(script|style|nav|header|footer|aside)[^>]*>.*?</\1>", re.IGNORECASE | re.DOTALL)
+
+
+def _page_text(page: str, limit: int) -> str:
+    description = META_DESCRIPTION.search(page)
+    parts = []
+    if description and not description.group(1).startswith(BOILERPLATE):
+        parts.append(_clean_text(description.group(1), 400))
+    body = NOISE.sub(" ", page)
+    for paragraph in PARAGRAPH.findall(body):
+        text = _clean_text(paragraph, 600)
+        if len(text) > 60 and text not in parts:  # skip cookie banners, captions, empty <p>
+            parts.append(text)
+        if sum(map(len, parts)) > limit:
+            break
+    return " ".join(parts)[:limit]
+
+
+def enrich_articles(articles: list[Article], limit: int = 1800) -> None:
+    """Opens each selected article's page so the summary is based on real content, not just a headline."""
+    headers = {"User-Agent": USER_AGENT}
+    with httpx.Client(headers=headers, timeout=12, follow_redirects=True) as client:
+        for article in articles:
+            try:
+                response = _get(client, article.url)
+                if "html" not in response.headers.get("content-type", ""):
+                    continue
+                text = _page_text(response.text, limit)
+                if len(text) > len(article.snippet):
+                    article.snippet = text
+            except Exception as exc:
+                log.info("Sayfa açılamadı, RSS özetiyle devam: %s (%s)", article.url, type(exc).__name__)
 
 
 def fetch_all(config: dict, since: datetime) -> tuple[list[Article], list[str]]:

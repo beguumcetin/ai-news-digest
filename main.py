@@ -17,7 +17,7 @@ from dotenv import load_dotenv
 
 from app.dedupe import deduplicate
 from app.digest import format_date_tr, render_digest
-from app.fetchers import fetch_all
+from app.fetchers import enrich_articles, fetch_all
 from app.storage import Storage
 
 ROOT = Path(__file__).resolve().parent
@@ -61,7 +61,9 @@ def run(args) -> int:
         selected = sorted((a for a in ranked if a.importance >= settings["min_importance"]),
                           key=lambda a: a.importance, reverse=True)[: settings["max_digest_items"]]
         if selected:
-            log.info("%d haber seçildi, Türkçe özetler yazılıyor...", len(selected))
+            log.info("%d haber seçildi, sayfaları okunuyor...", len(selected))
+            enrich_articles(selected)
+            log.info("Türkçe özetler yazılıyor...")
             summarizer.summarize(selected)
 
     stats = {"collected": len(collected), "candidates": len(candidates), "failed_sources": failed_sources}

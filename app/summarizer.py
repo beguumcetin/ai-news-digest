@@ -62,8 +62,9 @@ HABERLER:
 SUMMARY_PROMPT = """Aşağıdaki yapay zeka / veri bilimi haberlerini Türkçe özetle.
 Her haber için:
 - title_tr: Kısa, net, Türkçe başlık (tık tuzağı yok, en fazla ~12 kelime).
-- summary_tr: En fazla 2 cümlelik (yaklaşık 35-45 kelime) Türkçe özet. Ne oldu, kim yaptı, neden önemli. Sadece verilen bilgiye dayan,
-  bilgi uydurma. Teknik terimleri (fine-tuning, benchmark, open-weight gibi) gerektiğinde İngilizce bırak.
+- summary_tr: 3 cümlelik (yaklaşık 55-70 kelime) Türkçe özet. Ne oldu, kim yaptı, neden önemli. Sadece verilen bilgiye dayan,
+  bilgi uydurma; içerikte eksik ya da anlaşılmayan bir ayrıntıyı çevirmeye çalışma, atla.
+  Haberin nerede paylaşıldığını (ör. "Hacker News'te paylaşıldı") haber gibi anlatma, olayın kendisini anlat. Teknik terimleri (fine-tuning, benchmark, open-weight gibi) gerektiğinde İngilizce bırak.
   Nesnel ve akıcı yaz; madde işareti kullanma.
 
 HABERLER:

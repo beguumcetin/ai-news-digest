@@ -5,7 +5,7 @@
 settings:
   lookback_hours: 26          # Son kaç saatin haberleri toplansın (günlük çalışmada 24 + tampon)
   max_candidates: 180         # LLM'e gönderilecek en fazla haber sayısı
-  max_digest_items: 12        # Bültende en fazla kaç haber olsun (12 haber ≈ 5-7 dk okuma)
+  max_digest_items: 15        # Bültende en fazla kaç haber olsun (15 haber × 3 cümle ≈ 5-7 dk okuma)
   min_importance: 6           # Bu puanın (1-10) altındaki haberler bültene girmez
   highlight_importance: 8     # Bu puan ve üstü "Günün Öne Çıkanları" bölümüne girer
   gemini_model: gemini-flash-latest
