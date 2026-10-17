@@ -17,6 +17,8 @@ CATEGORY_ICONS = {
     "Araçlar ve Sürümler": "🛠️",
     "Veri Bilimi": "📊",
     "Politika ve Düzenleme": "⚖️",
+    "Finans ve Fintek": "💳",
+    "Genel Teknoloji": "💻",
     "Diğer": "📌",
 }
 
@@ -82,11 +84,11 @@ def render_digest(articles: list[Article], day: date, highlight_importance: int,
 
     return f"""<!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI & Veri Bilimi Bülteni · {format_date_tr(day)}</title></head>
+<title>AI, Veri Bilimi & Finans Bülteni · {format_date_tr(day)}</title></head>
 <body style="margin:0;padding:0;background:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
   <div style="max-width:680px;margin:0 auto;background:#ffffff;padding:28px 24px">
     <div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:{MUTED}">Günlük Bülten</div>
-    <h1 style="font-size:24px;color:{TEXT};margin:4px 0 2px">AI & Veri Bilimi Haberleri</h1>
+    <h1 style="font-size:24px;color:{TEXT};margin:4px 0 2px">AI, Veri Bilimi & Finans</h1>
     <div style="font-size:14px;color:{MUTED}">{format_date_tr(day)} · {len(articles)} haber · ~{reading_minutes(articles)} dk okuma</div>
     {''.join(sections)}
     <div style="font-size:11px;color:{MUTED};margin-top:28px;line-height:1.5">

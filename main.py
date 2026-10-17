@@ -31,6 +31,23 @@ def build_text_body(articles) -> str:
     return "\n".join(lines) or "Bugün eşiği geçen yeni haber çıkmadı."
 
 
+def select_articles(ranked, settings) -> list:
+    """Takes the most important articles, capping side sections so AI news stays the core."""
+    limits = settings.get("category_limits", {})
+    counts: dict[str, int] = {}
+    selected = []
+    for article in sorted(ranked, key=lambda a: a.importance, reverse=True):
+        if article.importance < settings["min_importance"]:
+            break
+        if counts.get(article.category, 0) >= limits.get(article.category, float("inf")):
+            continue
+        counts[article.category] = counts.get(article.category, 0) + 1
+        selected.append(article)
+        if len(selected) == settings["max_digest_items"]:
+            break
+    return selected
+
+
 def run(args) -> int:
     load_dotenv(ROOT / ".env")
     config = yaml.safe_load((ROOT / "config" / "sources.yaml").read_text(encoding="utf-8"))
@@ -58,8 +75,7 @@ def run(args) -> int:
     if candidates:
         log.info("Gemini ile puanlanıyor...")
         ranked = summarizer.rank(candidates)
-        selected = sorted((a for a in ranked if a.importance >= settings["min_importance"]),
-                          key=lambda a: a.importance, reverse=True)[: settings["max_digest_items"]]
+        selected = select_articles(ranked, settings)
         if selected:
             log.info("%d haber seçildi, sayfaları okunuyor...", len(selected))
             enrich_articles(selected)

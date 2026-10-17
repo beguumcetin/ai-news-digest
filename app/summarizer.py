@@ -25,6 +25,8 @@ CATEGORIES = (
     "Araçlar ve Sürümler",
     "Veri Bilimi",
     "Politika ve Düzenleme",
+    "Finans ve Fintek",
+    "Genel Teknoloji",
     "Diğer",
 )
 Category = Literal[CATEGORIES]
@@ -46,6 +48,8 @@ class Summary(BaseModel):
 RANK_PROMPT = """Sen bir yapay zeka ve veri bilimi haber editörüsün. Aşağıda son 24 saatte toplanan haberler var.
 Her haber için:
 - category: şu kategorilerden biri: {categories}
+  Finans sektörüyle ilgili her haber (yapay zeka içerse bile bankacılık/fintek/piyasa haberiyse) "Finans ve Fintek";
+  yapay zeka ya da veri bilimiyle ilgisi olmayan teknoloji haberleri "Genel Teknoloji" olsun.
 - importance: 1-10 arası önem puanı. Okuyucu profili:
 {interests}
   10 = sektörü değiştiren gelişme (ör. büyük şirketten yeni amiral gemisi model), 7-9 = önemli,

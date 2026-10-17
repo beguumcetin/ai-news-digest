@@ -1,24 +1,35 @@
 # Haber kaynakları ve bülten ayarları.
 # Yeni bir RSS kaynağı eklemek için `rss_feeds` listesine bir satır eklemen yeterli.
-# keyword_filter: true → sadece AI/veri bilimiyle ilgili başlıklar alınır (genel teknoloji siteleri için).
+# keyword_filter: ai      → sadece AI/veri bilimiyle ilgili başlıklar alınır
+# keyword_filter: finance → sadece bankacılık/fintek/düzenleme/AI ile ilgili başlıklar alınır (genel ekonomi siteleri için)
 
 settings:
   lookback_hours: 26          # Son kaç saatin haberleri toplansın (günlük çalışmada 24 + tampon)
   max_candidates: 180         # LLM'e gönderilecek en fazla haber sayısı
-  max_digest_items: 15        # Bültende en fazla kaç haber olsun (15 haber × 3 cümle ≈ 5-7 dk okuma)
+  max_digest_items: 20        # Bültende en fazla kaç haber olsun (20 haber × 3 cümle ≈ 7-9 dk okuma)
+  category_limits:            # Bu bölümler AI haberlerini ezmesin diye üst sınır
+    Finans ve Fintek: 5
+    Genel Teknoloji: 3
   min_importance: 6           # Bu puanın (1-10) altındaki haberler bültene girmez
   highlight_importance: 8     # Bu puan ve üstü "Günün Öne Çıkanları" bölümüne girer
   gemini_model: gemini-flash-latest
 
 # LLM'in önem puanı verirken kullanacağı ilgi profili
 interests: >
-  Veri bilimi ve analitiği okuyan bir üniversite öğrencisi. En çok önemsediği:
+  Veri bilimi ve analitiği okuyan, finans sektöründe veri bilimci olarak çalışmak isteyen bir
+  üniversite öğrencisi. En çok önemsediği:
   büyük şirketlerden (OpenAI, Anthropic, Google, Meta, Mistral, DeepSeek, Qwen vb.) yeni model
   duyuruları; yapay zeka şirketlerindeki önemli gelişmeler (yatırım, satın alma, ürün lansmanı,
   yönetim değişikliği); Python veri bilimi ekosistemindeki önemli sürümler (pandas, scikit-learn,
   PyTorch, Polars vb.); pratik etkisi büyük araştırmalar; yapay zeka düzenlemeleri.
-  Daha az önemli: küçük blog yazıları, tekrar eden fikir yazıları, reklam içerikli yazılar,
-  yapay zekayla ilgisi olmayan genel teknoloji haberleri.
+  Finans tarafında: bankalarda ve fintek şirketlerinde yapay zeka/veri bilimi kullanımı (kredi riski,
+  dolandırıcılık ve kara para aklama tespiti, algoritmik işlem, kantitatif finans), büyük fintek
+  yatırımları ve satın almaları, Türkiye'deki fintek gelişmeleri ve BDDK/SPK/TCMB düzenlemeleri,
+  piyasaları etkileyen önemli merkez bankası kararları.
+  Genel teknoloji: yalnızca sektörü etkileyen büyük gelişmeler (büyük şirket hamleleri, çip sektörü,
+  önemli ürün lansmanları, büyük güvenlik olayları).
+  Daha az önemli: küçük blog yazıları, tekrar eden fikir yazıları, reklam içerikli yazılar, ürün
+  incelemeleri, kişisel finans tavsiyeleri, tek bir hisse senedi yorumları, günlük piyasa dalgalanmaları.
 
 rss_feeds:
   # Şirket blogları
@@ -37,12 +48,23 @@ rss_feeds:
   - { name: Simon Willison, url: "https://simonwillison.net/atom/everything/" }
   # Topluluk
   - { name: r/MachineLearning, url: "https://www.reddit.com/r/MachineLearning/top/.rss?t=day" }
-  # Türkçe
-  - { name: Webrazzi, url: "https://webrazzi.com/feed/", keyword_filter: true }
+  # Finans ve fintek
+  - { name: Finextra, url: "https://www.finextra.com/rss/headlines.aspx" }
+  - { name: TechCrunch Fintech, url: "https://techcrunch.com/category/fintech/feed/" }
+  - { name: CNBC Finance, url: "https://www.cnbc.com/id/10000664/device/rss/rss.html" }
+  - { name: Quantocracy, url: "https://quantocracy.com/feed/" }
+  - { name: Webrazzi Fintech, url: "https://webrazzi.com/kategori/fintech/feed/" }
+  - { name: Bloomberg HT, url: "https://www.bloomberght.com/rss", keyword_filter: finance }
+  # Genel teknoloji
+  - { name: The Verge, url: "https://www.theverge.com/rss/index.xml" }
+  - { name: Ars Technica, url: "https://feeds.arstechnica.com/arstechnica/index" }
+  - { name: TechCrunch, url: "https://techcrunch.com/feed/" }
+  - { name: Webrazzi, url: "https://webrazzi.com/feed/" }
 
 hacker_news:
   enabled: true
-  min_points: 100
+  min_points: 100             # AI ile ilgili haberler için
+  general_min_points: 300     # Konusu ne olursa olsun bu puanı geçen haberler (genel teknoloji)
 
 huggingface:
   daily_papers: true

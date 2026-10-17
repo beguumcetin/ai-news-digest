@@ -24,6 +24,14 @@ AI_KEYWORDS = re.compile(
     re.IGNORECASE,
 )
 
+FINANCE_KEYWORDS = re.compile(
+    r"\b(banka\w*|bank\w*|fintek\w*|fintech|ödeme\w*|payment\w*|kripto\w*|crypto\w*|bddk|spk|tcmb|"
+    r"merkez bankası|fed|faiz\w*|borsa istanbul|regülasyon\w*|düzenleme\w*|dijital|yapay zek[aâ]|"
+    r"veri|kredi\w*|sigorta\w*|yatırım aldı|girişim\w*)\b",
+    re.IGNORECASE,
+)
+KEYWORD_FILTERS = {"ai": AI_KEYWORDS, "finance": FINANCE_KEYWORDS, True: AI_KEYWORDS}
+
 
 def _clean_text(raw: str, limit: int = 400) -> str:
     text = re.sub(r"<[^>]+>", " ", raw or "")
@@ -55,7 +63,8 @@ def fetch_rss(client: httpx.Client, feed: dict, since: datetime, snippet_limit: 
             continue
         title = _clean_text(entry.get("title", ""), 300)
         snippet = _clean_text(entry.get("summary", ""), snippet_limit)
-        if feed.get("keyword_filter") and not AI_KEYWORDS.search(f"{title} {snippet}"):
+        keyword_filter = KEYWORD_FILTERS.get(feed.get("keyword_filter"))
+        if keyword_filter and not keyword_filter.search(f"{title} {snippet}"):
             continue
         articles.append(Article(feed["name"], title, entry.get("link", ""), published, snippet))
     return articles
@@ -71,7 +80,8 @@ def fetch_hacker_news(client: httpx.Client, config: dict, since: datetime) -> li
     articles = []
     for hit in hits:
         title = hit.get("title") or ""
-        if not AI_KEYWORDS.search(title):
+        # AI stories need min_points; anything else only gets in if it is a really big story
+        if not AI_KEYWORDS.search(title) and hit["points"] < config.get("general_min_points", 10**9):
             continue
         discussion = f"https://news.ycombinator.com/item?id={hit['objectID']}"
         articles.append(Article(
