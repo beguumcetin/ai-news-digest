@@ -32,20 +32,34 @@ def build_text_body(articles) -> str:
 
 
 def select_articles(ranked, settings) -> list:
-    """Takes the most important articles, capping side sections so AI news stays the core."""
+    """Takes the most important articles.
+
+    Side sections (finance, general tech) first get their reserved slots so a busy AI day
+    can't crowd them out, and are capped so they never crowd out AI news either.
+    """
     limits = settings.get("category_limits", {})
+    reserved = settings.get("category_reserved", {})
+    by_importance = sorted(ranked, key=lambda a: a.importance, reverse=True)
     counts: dict[str, int] = {}
     selected = []
-    for article in sorted(ranked, key=lambda a: a.importance, reverse=True):
-        if article.importance < settings["min_importance"]:
-            break
-        if counts.get(article.category, 0) >= limits.get(article.category, float("inf")):
-            continue
+
+    def take(article) -> None:
         counts[article.category] = counts.get(article.category, 0) + 1
         selected.append(article)
-        if len(selected) == settings["max_digest_items"]:
+
+    for category, slots in reserved.items():
+        candidates = [a for a in by_importance
+                      if a.category == category and a.importance >= settings["reserved_min_importance"]]
+        for article in candidates[:slots]:
+            take(article)
+
+    for article in by_importance:
+        if len(selected) >= settings["max_digest_items"] or article.importance < settings["min_importance"]:
             break
-    return selected
+        if article in selected or counts.get(article.category, 0) >= limits.get(article.category, float("inf")):
+            continue
+        take(article)
+    return sorted(selected, key=lambda a: a.importance, reverse=True)
 
 
 def run(args) -> int:

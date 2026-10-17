@@ -10,6 +10,10 @@ settings:
   category_limits:            # Bu bölümler AI haberlerini ezmesin diye üst sınır
     Finans ve Fintek: 5
     Genel Teknoloji: 3
+  category_reserved:          # Yoğun AI günlerinde de bu bölümlere en az bu kadar yer ayrılır
+    Finans ve Fintek: 3
+    Genel Teknoloji: 2
+  reserved_min_importance: 5  # Ayrılmış yerlere girebilmek için gereken en düşük puan
   min_importance: 6           # Bu puanın (1-10) altındaki haberler bültene girmez
   highlight_importance: 8     # Bu puan ve üstü "Günün Öne Çıkanları" bölümüne girer
   gemini_model: gemini-flash-latest
