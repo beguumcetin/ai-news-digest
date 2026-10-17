@@ -88,6 +88,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="AI & veri bilimi günlük haber bülteni")
     parser.add_argument("--no-email", action="store_true", help="E-posta gönderme, sadece HTML kaydet")
     parser.add_argument("--no-llm", action="store_true", help="Sadece kaynakları test et")
+    parser.add_argument("--check-email", action="store_true", help="Sadece Gmail girişini test et")
     parser.add_argument("--lookback-hours", type=int, help="Kaç saat geriye bakılsın")
     args = parser.parse_args()
 
@@ -102,6 +103,11 @@ def main() -> int:
     logging.getLogger("httpx").setLevel(logging.WARNING)
     logging.getLogger("google_genai").setLevel(logging.WARNING)
     try:
+        if args.check_email:
+            load_dotenv(ROOT / ".env")
+            from app.mailer import check_login
+            check_login()
+            return 0
         return run(args)
     except Exception:
         log.exception("Çalışma başarısız oldu")

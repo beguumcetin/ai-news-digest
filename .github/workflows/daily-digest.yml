@@ -5,7 +5,12 @@ on:
     # GitHub saatleri UTC'dir: 04:30 UTC = 07:30 Türkiye.
     # GitHub zamanlanmış işleri 5-20 dk gecikmeli başlatabildiği için erken tetikleniyor; mail ~08:00'de gelir.
     - cron: "30 4 * * *"
-  workflow_dispatch: {}   # Actions sekmesinden elle çalıştırmak için
+  workflow_dispatch:      # Actions sekmesinden elle çalıştırmak için
+    inputs:
+      check_email:
+        description: "Sadece Gmail girişini test et"
+        type: boolean
+        default: false
 
 permissions:
   contents: write         # Gönderilmiş haberler veritabanını (data/news.db) geri kaydetmek için
@@ -36,10 +41,10 @@ jobs:
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           MAIL_TO: ${{ secrets.MAIL_TO }}
           TZ: Europe/Istanbul
-        run: python main.py
+        run: python main.py ${{ inputs.check_email && '--check-email' || '' }}
 
       - name: Gönderilmiş haberleri kaydet
-        if: success()
+        if: success() && !inputs.check_email
         run: |
           git config user.name "digest-bot"
           git config user.email "digest-bot@users.noreply.github.com"
