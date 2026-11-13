@@ -85,7 +85,7 @@ def run(args) -> int:
         return 0
 
     from app.summarizer import Summarizer  # imported here so --no-llm works without an API key
-    summarizer = Summarizer(settings["gemini_model"], config["interests"])
+    summarizer = Summarizer(settings["gemini_model"], config["interests"], settings.get("gemini_fallback_models"))
 
     selected = []
     if candidates:
@@ -122,6 +122,20 @@ def run(args) -> int:
     return 0
 
 
+def notify_failure() -> None:
+    """Bülten üretilemezse sessiz kalma: hatayı kısa bir e-postayla bildir."""
+    import traceback
+    try:
+        from app.mailer import send_email
+        detail = traceback.format_exc()[-1500:]
+        send_email("⚠️ AI Bülteni bugün gönderilemedi",
+                   f"<p>Bülten üretilirken hata oluştu. Yarınki çalışma otomatik denenecek.</p><pre>{detail}</pre>",
+                   f"Bülten üretilirken hata oluştu.\n\n{detail}")
+        log.info("Hata bildirimi e-postayla gönderildi.")
+    except Exception:
+        log.exception("Hata bildirimi de gönderilemedi")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="AI & veri bilimi günlük haber bülteni")
     parser.add_argument("--no-email", action="store_true", help="E-posta gönderme, sadece HTML kaydet")
@@ -151,6 +165,7 @@ def main() -> int:
         return run(args)
     except Exception:
         log.exception("Çalışma başarısız oldu")
+        notify_failure()
         return 1
 
 

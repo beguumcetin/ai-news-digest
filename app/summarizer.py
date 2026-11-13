@@ -10,6 +10,7 @@ import os
 import time
 from typing import Literal
 
+import httpx
 from google import genai
 from google.genai import errors, types
 from pydantic import BaseModel
@@ -17,6 +18,9 @@ from pydantic import BaseModel
 from app.models import Article
 
 log = logging.getLogger(__name__)
+
+REQUEST_TIMEOUT_S = 120    # tek bir Gemini isteğinin en uzun süresi
+GENERATE_BUDGET_S = 480    # bir aşamanın (puanlama / özet) toplam deneme süresi
 
 CATEGORIES = (
     "Yeni Modeller",
@@ -84,32 +88,40 @@ def _format_articles(articles: dict[int, Article]) -> str:
 
 
 class Summarizer:
-    def __init__(self, model: str, interests: str):
+    def __init__(self, model: str, interests: str, fallback_models: list[str] | None = None):
         api_key = os.environ.get("GEMINI_API_KEY")
         if not api_key:
             raise RuntimeError("GEMINI_API_KEY bulunamadı. .env dosyasına ekle.")
-        self.client = genai.Client(api_key=api_key)
-        self.model = model
+        # Her istek için zaman aşımı: yanıt gelmezse sonsuza kadar beklemesin
+        self.client = genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=REQUEST_TIMEOUT_S * 1000))
+        self.models = [model, *(fallback_models or [])]
         self.interests = interests
 
-    def _generate(self, prompt: str, schema, retries: int = 4):
+    def _generate(self, prompt: str, schema, retries: int = 8):
+        """Gemini yoğunsa (503) ya da yanıt vermezse bekleyip tekrar dener, sırayla yedek modellere geçer."""
         config = types.GenerateContentConfig(
             response_mime_type="application/json",
             response_schema=schema,
             temperature=0.2,
         )
+        deadline = time.monotonic() + GENERATE_BUDGET_S
         for attempt in range(retries):
+            model = self.models[attempt % len(self.models)]
             try:
-                response = self.client.models.generate_content(model=self.model, contents=prompt, config=config)
+                response = self.client.models.generate_content(model=model, contents=prompt, config=config)
                 if response.parsed is None:
                     raise ValueError("Gemini yanıtı JSON olarak çözülemedi")
+                if attempt:
+                    log.info("Gemini yanıt verdi (model: %s, deneme %d)", model, attempt + 1)
                 return response.parsed
-            except (errors.APIError, ValueError) as exc:
-                retryable = isinstance(exc, ValueError) or exc.code in (429, 500, 503)
-                if not retryable or attempt == retries - 1:
+            except (errors.APIError, ValueError, httpx.TransportError) as exc:
+                retryable = (isinstance(exc, (ValueError, httpx.TransportError))
+                             or exc.code in (429, 500, 503, 504))
+                wait = min(15 * (attempt + 1), 90)
+                if not retryable or attempt == retries - 1 or time.monotonic() + wait > deadline:
                     raise
-                wait = 15 * (attempt + 1)
-                log.warning("Gemini hatası (%s), %d sn sonra tekrar denenecek", exc, wait)
+                log.warning("Gemini hatası (%s: %s), %d sn sonra %s ile tekrar denenecek",
+                            model, str(exc)[:120], wait, self.models[(attempt + 1) % len(self.models)])
                 time.sleep(wait)
 
     def rank(self, articles: list[Article]) -> list[Article]:
