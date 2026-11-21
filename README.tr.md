@@ -51,3 +51,7 @@ cp .env.example .env   # ve doldur
 | `app/mailer.py` | Gmail SMTP gönderimi |
 | `app/storage.py` | SQLite: gönderilmiş haberler + bülten arşivi (`data/news.db`) |
 | `data/run.log` | Çalışma kayıtları |
+
+## İletişim
+
+Begüm Çetin · begumcetin22@gmail.com · [GitHub](https://github.com/beguumcetin)

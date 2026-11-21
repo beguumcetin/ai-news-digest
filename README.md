@@ -46,3 +46,7 @@ cp .env.example .env   # and fill it in
 | `app/mailer.py` | Sending through Gmail SMTP |
 | `app/storage.py` | SQLite: sent stories and the digest archive (`data/news.db`) |
 | `data/run.log` | Run logs |
+
+## Contact
+
+Begüm Çetin · begumcetin22@gmail.com · [GitHub](https://github.com/beguumcetin)
