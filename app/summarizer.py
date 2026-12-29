@@ -116,7 +116,9 @@ class Summarizer:
                 return response.parsed
             except (errors.APIError, ValueError, httpx.TransportError) as exc:
                 retryable = (isinstance(exc, (ValueError, httpx.TransportError))
-                             or exc.code in (429, 500, 503, 504))
+                             or exc.code in (429, 500, 503, 504)
+                             # Model kapatılmışsa (404) sıradaki yedek modele geç
+                             or (exc.code == 404 and len(self.models) > 1))
                 wait = min(15 * (attempt + 1), 90)
                 if not retryable or attempt == retries - 1 or time.monotonic() + wait > deadline:
                     raise
