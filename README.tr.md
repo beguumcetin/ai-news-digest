@@ -24,7 +24,7 @@ Kaynak eklemek, çıkarmak ya da ilgi profilini değiştirmek için: `config/sou
 Bülten **GitHub Actions** üzerinde her sabah çalışır (`.github/workflows/daily-digest.yml`):
 04:30 UTC'de (07:30 TR) tetiklenir, GitHub'ın olağan gecikmesiyle e-posta ~08:00 civarı gelir.
 
-1. Bu klasörü **private** bir GitHub deposuna yükle.
+1. Bu depoyu fork'la ya da kendi depona yükle. Anahtarların GitHub Secrets'ta gizli kalır; gönderilen haberlerin listesini (`data/news.db`) depoyu görebilen herkes görür.
 2. Depo → Settings → Secrets and variables → Actions → şu gizli değişkenleri ekle:
    `GEMINI_API_KEY`, `SMTP_USER`, `SMTP_PASSWORD`, (isteğe bağlı) `MAIL_TO`
 3. Actions sekmesi → "Günlük AI Bülteni" → **Run workflow** ile hemen bir test çalıştır.

@@ -21,7 +21,7 @@ To add or remove a source or change the interest profile, edit `config/sources.y
 ## Setup (runs in the cloud, even with your Mac off)
 The digest runs on **GitHub Actions** every morning (`.github/workflows/daily-digest.yml`). It triggers at 04:30 UTC (07:30 in Turkey), and with GitHub's usual delay the email arrives around 08:00.
 
-1. Push this folder to a **private** GitHub repository.
+1. Fork this repository or push it to your own. Your keys stay in GitHub Secrets; the list of sent stories (`data/news.db`) is visible to anyone who can see the repository.
 2. In the repository go to Settings → Secrets and variables → Actions and add these secrets: `GEMINI_API_KEY`, `SMTP_USER`, `SMTP_PASSWORD` and, optionally, `MAIL_TO`.
 3. Open the Actions tab, pick "Günlük AI Bülteni" and press **Run workflow** to run it once straight away.
 
